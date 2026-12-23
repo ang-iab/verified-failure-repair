@@ -47,7 +47,6 @@ def check_table(name, reference, out):
 def verify_inputs(table):
     with (ROOT / 'checksums.csv').open(encoding='utf8') as f:
         for r in csv.DictReader(f):
-            # The smaller review archive omits this file. Only these two tables read it.
             if r['file'] == 'data/mining.csv.gz' and table not in (None, 'A6', 'W5'):
                 continue
             digest = hashlib.sha256()

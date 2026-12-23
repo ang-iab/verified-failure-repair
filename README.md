@@ -1,10 +1,13 @@
-# When Repair Accuracy Misleads: Training a VLM on Its Own Failures
+# When Repair Accuracy Misleads
 
-**Ang Qi and Yue Wang** · [arXiv:2611.32982](https://arxiv.org/abs/2611.32982) · GSR-VLM workshop at AAAI-27
+**Ang Qi and Yue Wang**
+
+- When Repair Accuracy Misleads: Training a VLM on Its Own Failures. [arXiv:2611.32982](https://arxiv.org/abs/2611.32982)
+- When Repair Accuracy Misleads: Spatial Gains and Hidden Costs in a VLM. GSR-VLM workshop at AAAI-27
 
 Verified failure repair (VFR) trains a vision-language model on pairs of questions it previously failed. Three judges check the answers. The experiments measure repair on held-out failures, transfer to independently labeled questions and retention on other tasks.
 
-This repository contains the evaluation records, predictions, table code, training pairs and experiment code. We distribute no images or model weights. The review archive omits both `data/` and `tables/data/`. Use a full checkout for the commands below.
+This repository contains the evaluation records, predictions, table code, training pairs and experiment code. We distribute no images or model weights.
 
 ## Rebuild the tables
 
@@ -70,7 +73,18 @@ Step 03 starts with 69,000 first-round candidates and excludes their IDs from th
 Step 05 defaults to an offline replay of saved votes and writes `work/decisions.jsonl`. This checks the voting rule only. To judge newly mined failures, export the four variables named in [.env.example](.env.example) in your shell. **The next command sends images and questions to three providers and incurs charges.** It saves categorical votes locally and writes `work/verified.jsonl` for step 06.
 
 ```sh
-python scripts/05_committee.py --live
+python scripts/05_committee.py --live --votes work/votes.jsonl
+```
+
+After an interruption, keep `work/votes.jsonl` and its `.pending` file together. Use the same input, seed, quota and paths. Resume replays recorded decisions to restore each quota, skips completed calls and rebuilds the verified file. It can still incur charges for outstanding calls.
+
+```sh
+python scripts/05_committee.py --live --votes work/votes.jsonl --resume
+```
+
+Timeouts, connection failures, HTTP 429 and server errors get up to five attempts with exponential backoff. If all five fail, the run stops and can be resumed. A malformed answer gets one retry. Refusals, persistently invalid answers and calls interrupted before their outcome was saved leave an empty vote and route the pair to human review. This avoids resending a possibly billed request. Once judging finishes, run
+
+```sh
 python scripts/06_render_targets.py
 python scripts/07_build_splits.py
 ```
@@ -112,6 +126,18 @@ python scripts/10_score.py --dataset VAL --pairs 50 --adapter work/vfr/adapter -
 python scripts/09_train.py --config configs/vfr/seed-42.json --steps 5 --output work/smoke
 ```
 
+### Five-update check
+
+We ran VFR seed 42 twice with the original trainer and twice with this release, in one environment on the same RTX 6000 Ada. All four runs kept the 1,500-update schedule. The learning rate is 0 at update 1. Matching losses at updates 1 and 2 therefore check only data order, initialization and the forward pass. The loss at update 3 is the first that can reflect a weight change.
+
+The first two losses matched the archived log in all four runs. Both trainers showed run-to-run variation on the GPU. The table gives mean absolute differences over updates 3–5. The last row averages all four comparisons between trainers.
+
+| Runs compared | Loss | Gradient norm |
+|---|---:|---:|
+| Original vs. original | 0.005177 | 0.071467 |
+| Public vs. public | 0.021794 | 0.022217 |
+| Original vs. public | 0.013475 | 0.083225 |
+
 ### 11–12 · Benchmarks and describe-first test
 
 ```sh
@@ -152,11 +178,11 @@ For regular runs use `configs/<folder>/seed-<seed>.json` as the step 09 config. 
 | VisMin-controlled share sensitivity | `vismin-controlled-share-sensitivity` | 42 |
 | Learning rate and batch size | `search/vfr`, `search/vismin-native`, `search/vismin-controlled` | 42 |
 
-For each search use `batch-8-lr-1e-4.json` or another file in that folder. Each folder contains eight points across batches 8, 16 and 32. Run `python scripts/11_benchmarks.py select` to apply the development objectives, tolerances and cap exclusions to [the saved scores](configs/search/development.json). Keep TEST out of selection.
+For each search use `batch-8-lr-1e-4.json` or another file in that folder. Each folder contains eight points across batches 8, 16 and 32. Run `python scripts/11_benchmarks.py select` to apply the development objectives, tolerances and cap exclusions to [the saved scores](configs/search/development.json). VFR and VisMin-controlled use the official MMBench seed range for adoption. VisMin-native uses the robust range under [its amendment](registrations/vismin_robust.md). Keep TEST out of selection.
 
 ## Reproduction limits
 
-* The original adapters have not been uploaded. Training can vary across software and hardware. A five-update check matched the first two recorded losses and differed on the following three. The saved adapter reproduced all answers and log probabilities on the first 50 VAL pairs.
+* The original adapters have not been uploaded. The saved adapter reproduced all answers and log probabilities on the first 50 VAL pairs.
 * Hosted judge revisions were unrecorded. Their decisions and regenerated replay answers can change. The first-round generation command was not found. That round starts from the saved pairs. Control selection, replay, benchmark exclusions and VisMin conversions start from frozen IDs. Moving template files can change provenance fields and serialized hashes.
 * One author labeled the gold set. Human audits and rewritten questions are released observations. The original figure plotting source was not found.
 * The table command always reads the archived predictions. New experiment outputs stay separate. End-to-end retraining, fresh live voting and a full two-GPU extraction run have not been validated in these environments.
@@ -165,4 +191,14 @@ For each search use `batch-8-lr-1e-4.json` or another file in that folder. Each 
 
 Code is [Apache-2.0](LICENSE). The authors' questions, labels and predictions are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please credit the authors and identify changes. Third-party materials retain their own terms. See [the source list and licenses](tables/README.md#licenses-and-sources) and [NOTICE](NOTICE). The [What'sUp](https://github.com/amitakamath/whatsup_vlms) controlled tasks are from Kamath et al. (EMNLP 2023). VisMin [training](https://huggingface.co/datasets/mair-lab/vismin) and [benchmark](https://huggingface.co/datasets/mair-lab/vismin-bench) data are fetched separately.
 
-Ang Qi and Yue Wang. *When Repair Accuracy Misleads: Training a VLM on Its Own Failures*. [arXiv:2611.32982](https://arxiv.org/abs/2611.32982), 2026. Shorter version accepted at the GSR-VLM workshop at AAAI-27.
+```bibtex
+@misc{qi2026repair,
+  title={When Repair Accuracy Misleads: Training a VLM on Its Own Failures},
+  author={Qi, Ang and Wang, Yue},
+  year={2026},
+  eprint={2611.32982},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2611.32982}
+}
+```

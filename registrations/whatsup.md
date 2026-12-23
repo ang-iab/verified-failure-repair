@@ -51,7 +51,7 @@ does not alter the registered official or robust scorers.
 
 ## Task 3: What'sUp controlled images — prospective protocol
 
-Source: [REDACTED person] et al., EMNLP 2023, `[REDACTED person]/whatsup_vlms`, commit
+Source: Kamath et al., EMNLP 2023, `amitakamath/whatsup_vlms`, commit
 `7c1f2550eace32e7b8c77de5a792347c402960d1`. Use only Controlled_Images_A
 (412 images, 103 object-pair groups) and Controlled_Images_B (408 images,
 102 groups). Each released group has four photos. Download only the two

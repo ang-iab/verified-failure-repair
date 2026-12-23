@@ -107,10 +107,16 @@ def summarize(flags):
     )
 
 
+def adoption_threshold(spreads, tier):
+    # The VisMin-native amendment changes only the MMBench term of the VFR reference.
+    mmbench = {"official": "mmbench", "robust": "mmbench_robust"}[tier]
+    return sum(spreads[mmbench if k == "mmbench" else k] for k in METRICS) / len(METRICS)
+
+
 def selections(path=ROOT / "configs/search/development.json"):
     values = json.loads(path.read_text())
-    threshold = sum(values["VFR"]["spreads"][k] for k in METRICS) / 4
     for name, sweep in values.items():
+        threshold = adoption_threshold(values["VFR"]["spreads"], sweep["adoption_mmbench"])
         points = sweep["points"]
         if name == "VFR":
             winner = select(list(points.values()), points["reference"], sweep["spreads"])
