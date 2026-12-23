@@ -1,0 +1,11 @@
+type,pair,cell,question,label,target
+attribute_swap,week2_attribute_swap_000763131bc476fb,q1,Is there a white drape in the image?,Yes,"Yes, a drape appears white."
+attribute_swap,week2_attribute_swap_000763131bc476fb,q2,Is there a purple drape in the image?,No,"No, a drape is white rather than purple."
+counting_comparison,week2_counting_comparison_00246671cb034ed5,q1,Is there exactly one toilet in the image?,Yes,"Yes, the image shows one toilet."
+counting_comparison,week2_counting_comparison_00246671cb034ed5,q2,Are there exactly six toilets in the image?,No,"No, there is one toilet, not six."
+negation_discourse,week2_negation_discourse_0006a01214b9b887,q1,"In the image, is there a toaster to the left of a knife?",Yes,"Yes, in the image, a toaster is to the left of a knife."
+negation_discourse,week2_negation_discourse_0006a01214b9b887,q2,"In the image, is there no toaster to the left of a knife?",No,"No, the position of a toaster is to the left of a knife."
+object_existence,week2_object_existence_0028df9205123249,q1,Is there a lamp in the image?,Yes,"Yes, there is a lamp in the image."
+object_existence,week2_object_existence_0028df9205123249,q2,Is there a picture in the image?,No,"No, there is no picture in the image."
+spatial_relation,week2_spatial_relation_000cee4df160d9ba,q1,"In the image, is there a car above a skateboard?",Yes,"Yes, a car is above a skateboard."
+spatial_relation,week2_spatial_relation_000cee4df160d9ba,q2,"In the image, is there a car below a skateboard?",No,"No, in the image, a car is above a skateboard, not below it."
