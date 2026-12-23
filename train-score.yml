@@ -1,0 +1,25 @@
+name: vfr
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10.20
+  - pip=25.3
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.6.0+cu124
+      - torchvision==0.21.0+cu124
+      - transformers==4.57.6
+      - peft==0.19.1
+      - accelerate==1.13.0
+      - tokenizers==0.22.2
+      - huggingface-hub==0.36.2
+      - safetensors==0.7.0
+      - qwen-vl-utils==0.0.14
+      - pillow==11.3.0
+      - pyyaml==6.0.3
+      - numpy==2.2.6
+      - scipy==1.15.3
+      - scikit-learn==1.7.2
+      - pandas==2.2.3
+      - pyarrow==21.0.0
+      - vlmeval @ git+https://github.com/open-compass/VLMEvalKit.git@aec2f4e90d0b6a8c75384c8b55c1a0a81dd76fdd

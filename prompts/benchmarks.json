@@ -1,0 +1,9 @@
+{
+  "whatsup_question": "Which caption best describes the image?",
+  "whatsup_mcq_suffix": "Please select the correct answer from the options above. \n",
+  "whatsup_mcq_cap": 4096,
+  "whatsup_prompt_p0": "Answer the question based only on what is visible in the image. Answer Yes or No.\nQuestion: {question}",
+  "describe_cap": 512,
+  "binary_suffix": "Please answer yes or no.",
+  "describe_suffix": "Describe what each image shows, then state which image matches."
+}

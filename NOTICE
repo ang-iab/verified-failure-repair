@@ -27,3 +27,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+VLMEvalKit
+https://github.com/open-compass/VLMEvalKit
+Revision aec2f4e90d0b6a8c75384c8b55c1a0a81dd76fdd
+Copyright 2023 VLMEvalKit Authors. All rights reserved.
+Licensed under Apache-2.0 (see LICENSE). The benchmark integration adapts
+the Qwen3-VL generation interface to a loaded adapter. Dataset handling,
+prompt construction and native scoring use the installed package.
+
+VisMin
+https://github.com/rabiulcste/vismin
+Revision 29ce2c013b936af26233bb9d7c42ea625e05b28e
+The native conversion calls the upstream formatter and export class
+downloaded at runtime. No license file was found for this dependency.
+The dataset licenses are separate. The training release mair-lab/vismin
+uses CC BY-SA 4.0 and mair-lab/vismin-bench uses CC BY 4.0.

@@ -1,0 +1,46 @@
+{
+  "version": "rephrased_val_count17_v1",
+  "seed": 20261102,
+  "false_count_values": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "templates": {
+    "object_existence": [
+      "Does this image contain {entity}?",
+      "Can {entity} be seen in this image?"
+    ],
+    "attribute_swap": [
+      "Does this image contain {article}{color} {object}?",
+      "Can {article}{color} {object} be seen in this image?"
+    ],
+    "spatial_relation": [
+      "Does this image show {entity1} {relation} {entity2}?",
+      "Can {entity1} {relation} {entity2} be seen in this image?"
+    ],
+    "negation_discourse": [
+      "Is it true that {proposition}?",
+      "Is this statement correct about the image: {proposition}?"
+    ],
+    "counting_comparison": [
+      "Is the number of {plural_noun} in the image exactly {n}?"
+    ]
+  },
+  "relation_lexemes": {
+    "left_of": "to the left of",
+    "right_of": "to the right of",
+    "above": "above",
+    "below": "below"
+  },
+  "relation_relative_clause_overrides": {
+    "overlapping": "that overlaps"
+  },
+  "plural_relation_relative_clause_overrides": {
+    "overlapping": "that overlap"
+  }
+}

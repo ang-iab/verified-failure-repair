@@ -1,0 +1,62 @@
+{
+  "arm": "VFR",
+  "seed": 45,
+  "model": {
+    "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "attention_implementation": "sdpa",
+    "dtype": "bfloat16",
+    "gradient_checkpointing": true
+  },
+  "lora": {
+    "rank": 32,
+    "alpha": 64,
+    "dropout": 0.05
+  },
+  "optimization": {
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.999,
+    "adam_epsilon": 1e-08,
+    "learning_rate": 5e-05,
+    "max_grad_norm": 1.0,
+    "optimizer": "adamw_torch",
+    "scheduler": "cosine",
+    "update_budget": 1500,
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.0
+  },
+  "objective": {
+    "repair_pairs_per_update": 8,
+    "repair_weight": 0.5,
+    "replay_examples_per_update": 8,
+    "replay_weight": 0.5,
+    "decision_token_weight": 2.0
+  },
+  "prompt": {
+    "wrapper_id": "corrective_v1",
+    "target_style": "corrective",
+    "supervise_turn_end": false,
+    "repair_template": "Answer the question based only on what is visible in the image using one word: Yes or No.\nQuestion: {question}",
+    "mining_v1_template": "Answer the question using only one word: Yes or No.\nQuestion: {question}",
+    "terse_v2_template": "Answer the question based only on what is visible in the image. Answer Yes or No.\nQuestion: {question}",
+    "corrective_template": "Answer the question based only on what is visible in the image. Answer Yes or No, then briefly explain in one sentence.\nQuestion: {question}"
+  },
+  "runtime": {
+    "repair_pair_microbatch_size": 2,
+    "replay_microbatch_size": 2,
+    "max_text_tokens": 32768,
+    "deterministic_algorithms": false,
+    "allow_tf32": false
+  },
+  "data": {
+    "allowed_failure_types": [
+      "attribute_swap",
+      "counting_comparison",
+      "negation_discourse",
+      "object_existence",
+      "spatial_relation"
+    ],
+    "repair": "data/train/vfr.jsonl.gz",
+    "replay": "work/replay.jsonl.gz"
+  }
+}

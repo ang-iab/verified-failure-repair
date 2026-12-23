@@ -1,0 +1,71 @@
+version: count_plurals_v1
+# Explicit stored-lexeme -> singular/plural forms for every counted-object
+# lexeme in the 3,000 committee-verified counting pairs. There is no fallback
+# inflector. `skis` is the one stored lexeme that is already plural.
+forms:
+  airplane: {singular: airplane, plural: airplanes}
+  apple: {singular: apple, plural: apples}
+  backpack: {singular: backpack, plural: backpacks}
+  banana: {singular: banana, plural: bananas}
+  baseball bat: {singular: baseball bat, plural: baseball bats}
+  baseball glove: {singular: baseball glove, plural: baseball gloves}
+  bed: {singular: bed, plural: beds}
+  bench: {singular: bench, plural: benches}
+  bicycle: {singular: bicycle, plural: bicycles}
+  bird: {singular: bird, plural: birds}
+  boat: {singular: boat, plural: boats}
+  book: {singular: book, plural: books}
+  bottle: {singular: bottle, plural: bottles}
+  bowl: {singular: bowl, plural: bowls}
+  bus: {singular: bus, plural: buses}
+  cake: {singular: cake, plural: cakes}
+  car: {singular: car, plural: cars}
+  carrot: {singular: carrot, plural: carrots}
+  cat: {singular: cat, plural: cats}
+  chair: {singular: chair, plural: chairs}
+  clock: {singular: clock, plural: clocks}
+  couch: {singular: couch, plural: couches}
+  cow: {singular: cow, plural: cows}
+  cup: {singular: cup, plural: cups}
+  dog: {singular: dog, plural: dogs}
+  donut: {singular: donut, plural: donuts}
+  elephant: {singular: elephant, plural: elephants}
+  fire hydrant: {singular: fire hydrant, plural: fire hydrants}
+  fork: {singular: fork, plural: forks}
+  frisbee: {singular: frisbee, plural: frisbees}
+  giraffe: {singular: giraffe, plural: giraffes}
+  horse: {singular: horse, plural: horses}
+  hot dog: {singular: hot dog, plural: hot dogs}
+  keyboard: {singular: keyboard, plural: keyboards}
+  kite: {singular: kite, plural: kites}
+  knife: {singular: knife, plural: knives}
+  laptop: {singular: laptop, plural: laptops}
+  microwave: {singular: microwave, plural: microwaves}
+  motorcycle: {singular: motorcycle, plural: motorcycles}
+  oven: {singular: oven, plural: ovens}
+  parking meter: {singular: parking meter, plural: parking meters}
+  person: {singular: person, plural: people}
+  pizza: {singular: pizza, plural: pizzas}
+  refrigerator: {singular: refrigerator, plural: refrigerators}
+  remote: {singular: remote, plural: remotes}
+  sandwich: {singular: sandwich, plural: sandwiches}
+  sheep: {singular: sheep, plural: sheep}
+  sign: {singular: sign, plural: signs}
+  sink: {singular: sink, plural: sinks}
+  skateboard: {singular: skateboard, plural: skateboards}
+  skis: {singular: ski, plural: skis}
+  snowboard: {singular: snowboard, plural: snowboards}
+  spoon: {singular: spoon, plural: spoons}
+  suitcase: {singular: suitcase, plural: suitcases}
+  surfboard: {singular: surfboard, plural: surfboards}
+  table: {singular: table, plural: tables}
+  television: {singular: television, plural: televisions}
+  toaster: {singular: toaster, plural: toasters}
+  toilet: {singular: toilet, plural: toilets}
+  toothbrush: {singular: toothbrush, plural: toothbrushes}
+  traffic light: {singular: traffic light, plural: traffic lights}
+  train: {singular: train, plural: trains}
+  truck: {singular: truck, plural: trucks}
+  umbrella: {singular: umbrella, plural: umbrellas}
+  vase: {singular: vase, plural: vases}
+  zebra: {singular: zebra, plural: zebras}

@@ -1,0 +1,29 @@
+version: instruction_wrappers_v1
+wrappers:
+  mining_v1: |-
+    Answer the question using only one word: Yes or No.
+    Question: {question}
+  pilot_v1: |-
+    Answer the question based only on what is visible in the image using one word: Yes or No.
+    Question: {question}
+  terse_v2: |-
+    Answer the question based only on what is visible in the image. Answer Yes or No.
+    Question: {question}
+  corrective_v1: |-
+    Answer the question based only on what is visible in the image. Answer Yes or No, then briefly explain in one sentence.
+    Question: {question}
+assertions:
+  mining_config: configs/models/qwen3_vl_8b_logprob.yaml
+  pilot_config: configs/lora/qwen3_vl_three_type_base.yaml
+  terse_clause: Answer Yes or No.
+  corrective_clause: Answer Yes or No, then briefly explain in one sentence.
+training_policy:
+  terse_arm: terse_v2
+  corrective_arm: corrective_v1
+  provenance_only:
+    - mining_v1
+    - pilot_v1
+  rationale: >-
+    mining_v1 omits the grounding clause entirely. Using it as the terse arm
+    would make the terse-versus-corrective delta span two clauses. terse_v2 is
+    therefore the minimal single-clause complement of corrective_v1.

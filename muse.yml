@@ -1,0 +1,17 @@
+name: vfr-muse
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10.20
+  - pip=25.3
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.6.0+cu124
+      - torchvision==0.21.0+cu124
+      - transformers==5.19.0
+      - accelerate==1.13.0
+      - huggingface-hub==1.33.0
+      - tokenizers==0.23.2
+      - safetensors==0.8.0
+      - pillow==11.3.0
+      - numpy==2.2.6

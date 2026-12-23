@@ -2,86 +2,167 @@
 
 **Ang Qi and Yue Wang** · [arXiv:2611.32982](https://arxiv.org/abs/2611.32982) · GSR-VLM workshop at AAAI-27
 
-This package reproduces tables from [arXiv:2611.32982](https://arxiv.org/abs/2611.32982) and the shorter GSR-VLM workshop paper at AAAI-27. The study trains a vision-language model on verified pairs of questions it previously failed. It measures repair on those kinds of failures, performance on a separately labeled gold set and retention on other tasks.
+Verified failure repair (VFR) trains a vision-language model on pairs of questions it previously failed. Three judges check the answers. The experiments measure repair on held-out failures, transfer to independently labeled questions and retention on other tasks.
 
-This release includes evaluation data, per-item predictions and the code that rebuilds the tables. The training data, adapters and code for mining, committee verification and training are still to come. The construction tables use saved outcomes, counts and a few examples.
+This repository contains the evaluation records, predictions, table code, training pairs and experiment code. We distribute no images or model weights. The review archive omits both `data/` and `tables/data/`. Use a full checkout for the commands below.
 
-## Run on a CPU
+## Rebuild the tables
 
-Use Python 3.10 or newer. The table command uses only the standard library. It runs offline, with no model, images, keys or GPU. From the checkout, run
-
-```sh
-python reproduce.py
-```
-
-For an isolated environment on Linux or macOS, the complete setup and run are
+With Python 3.10 or newer, run this from the repository root. No installation, images, GPU, network or credentials are required.
 
 ```sh
-python3 -m venv --without-pip .venv
-. .venv/bin/activate
-python reproduce.py
+python tables/reproduce.py
 ```
 
-Use `python reproduce.py --table A1` for just arXiv Table 1 or `python reproduce.py --table W2` for workshop Table 2. Use `--out DIRECTORY` to change the output directory. Repeated runs replace the selected output files.
+Each line compares a computed value with its reference. The command checks 1,596 entries across 16 arXiv and 19 workshop tables and writes CSVs to `results/`. Use `--table A1` or `--table W2` to select one. See the [table guide](tables/README.md) for coverage, data fields, upstream text recovery and optional paired intervals.
 
-Each line prints the table, row, metric, computed value, paper value and PASS or FAIL. The CSV files under `results/` also contain the unrounded values and reference IDs. A failed comparison returns a nonzero exit status. The command checks input hashes before scoring. It skips the mining file for a single table that does not use it.
+| Level | Available here | External requirements |
+|---|---|---|
+| L1 | All numbered tables from saved outcomes | Standard library only |
+| L2 | Scoring, benchmark generation and answer extraction | Original images, models and an adapter you train or supply |
+| L3 | Training pairs, replay and VisMin reconstruction, resolved recipes and trainer | Upstream data and one GPU per run |
+| L4, approximate | Facts, pair generation, mining, committee, targets and splits | COCO, GQA, a base model and three paid judges for new votes |
 
-## Coverage
+The [registration index](registrations/index.csv) links the dated protocols and amendments. [The arm map](tables/arm_map.csv) relates historical identifiers to the names used here.
 
-| Result | arXiv | Workshop | Available level |
-|---|---|---|---|
-| Overall, gold, recipe ablations, two-image results | A1–A4 | W1, W19, W11, W3 | L1 |
-| Spatial relations, development benchmarks, held-out subsets | — | W2, W15, W16 | L1 |
-| Example minimal pairs | A5 | W4 | L1 |
-| Mining, committee, calibration, targets, replay, training | A6–A11 | W5–W10 | L1 |
-| Rephrasing, gold dispositions, VAL by type | A12–A14 | W12–W14 | L1 |
-| What'sUp binary and on/under diagnostics | A15–A16 | W17–W18 | L1 |
+## Run the experiments
 
-The 35 numbered tables give 1,596 comparisons, counting shared tables in both papers. The number manifests provide 1,536 marked values and 20 target strings. For A5 and W4, the authors checked the final typeset rows against the first TRAIN pair of each type. The command compares ten questions and ten labels per paper with those typeset rows. All expected values are in `reference.csv`.
+Run commands from the repository root. The reference VFR run took about 4.13 hours on one 48 GB RTX 6000 Ada. Expose one 48 GB GPU for Qwen training or scoring. Muse extraction used two 48 GB GPUs. Allow substantial CPU RAM for scene graphs and the fact index. For a full rebuild, budget several hundred GB of disk as an estimate. The VisMin training shards alone use 39 GB, the fact streams about 16 GB, and the two model snapshots roughly 77 GB together. Peak disk use was not recorded.
 
-A slash pair counts as one entry and both values must match. Each end of a marked range has its own ID. Display uses half-up rounding after computation at the printed precision. Dashes, descriptive labels, figures and prose are outside the comparison.
+The two environments pin Python, PyTorch with CUDA 12.4 and direct dependencies. Training and scoring use Transformers 4.57.6 and the VLMEvalKit revision in [train-score.yml](train-score.yml). Muse needs Transformers 5.19.0 in [muse.yml](muse.yml). They do not share a Python process.
 
-The complete checkout includes all table inputs. To run the full command, use the complete checkout.
+```sh
+conda env create -f train-score.yml
+conda env create -f muse.yml
+conda activate vfr
+python -m unittest discover -s tests -v
+export CUDA_VISIBLE_DEVICES=0
+```
 
-L2 (evaluating adapters) and L3 (training adapters) are unavailable here. They need model weights, images and GPU software, including a separately validated single-GPU extraction path for evaluation. L4 (rebuilding the pairs) is deferred and approximate. The hosted judges' revisions were unrecorded.
+The CPU tests use small local fixtures for pair generation, target rendering, loss and voting. The first model call fetches the pinned Qwen3-VL-8B-Instruct revision. Use `--model DIRECTORY` for a local snapshot. The extractor accepts `--muse DIRECTORY`. Choose unused output paths for each run.
 
-## Reading the files
+### 01 · Get and check sources
 
-The CSVs use UTF-8, headers and gzip where the filename ends in `.gz`. `checksums.csv` records row counts, bytes and SHA-256. `arm_map.csv` links paper names and seeds to historical run names. The original registrations retain their terminology. An empty seed means Base or Text only. An arm mean averages seed scores. Benchmark columns in the overall tables use seed 42 for trained models.
+Obtain [COCO train2017](https://cocodataset.org/#download) and [GQA images](https://cs.stanford.edu/people/dorarad/gqa/download.html) under their original terms. Put the JPEGs directly in `data/COCOtrain2017/` and `data/GQA_train_images_balanced/`, respectively. Preserve numeric filenames and original image bytes. The verifier checks referenced IDs against SHA-256 values. It covers released train, evaluation and replay images. VisMin and What'sUp conversions check their own hashes.
 
-* `data/items.csv.gz` joins to `predictions.csv.gz` on dataset, pair and cell. Datasets are VAL, TEST, gold, rephrased VAL, gold paraphrase (P) and gold converse (C). The original spatial questions are in gold. Each item gives the question, label, failure type, operator, source, image ID and SHA-256, group and bootstrap cluster. Cluster numbers are local to each population and shared with its rewrites.
-* Predictions add arm, seed, condition, the Yes and No log probabilities when available, answer and correctness. A pair requires both answers correct. The gap is real minus zeroed in percentage points. Gold conflict means the text-only classifier missed the pair. Regression uses pairs Base got right as its denominator. One author labeled the gold set. The 100 audit decisions have no annotator identifiers.
-* TEST includes the early diagnostic under separate conditions. The final full runs have 1,500 pairs each. The additional VFR seeds 45 and 46 have only 300 spatial TEST pairs each. TEST is available for inspection and is outside recipe selection.
-* `whatsup.csv.gz` and `whatsup_predictions.csv.gz` join on image, condition and cell. The image key is the subset and source index. A group supplies the subject and object IDs. The command fills the binary question frames from these IDs and writes `whatsup_questions.csv`. The four choice rotations use the project question and answer positions. Original option captions stay upstream. Restated above/below uses the original labels. Black-image rates pool by the word asked.
-* `heldout.csv.gz`, `development.csv.gz` and `capability.csv.gz` provide item outcomes, units or clusters, and scoring metadata. The held-out rows already apply exclusions and the robust answer extraction. MME sums category accuracy and paired accuracy. CV-Bench 2D averages sources. MMVP requires both answers. BLINK uses the category mean. Workshop subsets use item accuracy. MMBench records circular-group hits. NaturalBench and HallusionBench require complete groups. RePOPE uses confusion outcomes by subset. VisMin uses the two image choices per relation group, with unresolved choices blank. NegVQA uses the 912 common-clean negated items.
-* `mining.csv.gz` records the two Base predictions per pair. Missing answers indicate ties, included in the denominator only. `votes.csv.gz` and `audit.csv` contain generated labels and per-question judge votes from Claude Sonnet 5, Gemini 3.6 Flash and Seed 2.1 Pro. Empty votes mean unavailable. Fifteen incomplete pairs go to review. No provider replies are included.
-* `selection.csv.gz` contains presented gold candidates and dispositions. `targets.csv.gz` contains template IDs and token counts. `examples.csv` gives five TRAIN examples. `replay.csv.gz` gives source IDs and categories. `training.csv` records parameter counts and elapsed seconds for the reference run.
+```sh
+python scripts/01_sources.py core
+python scripts/01_sources.py replay
+python scripts/01_sources.py replay-images
+python scripts/01_sources.py verify
+```
 
-## Optional intervals
+`core` fetches COCO annotations and GQA scene graphs. `replay` gets the source text and `replay-images` restores ChartQA and ScienceQA images. Files in [sources.csv](tables/sources.csv) are pinned by digest. Source files live in `sources/` and generated files in `work/`. Keep these directories local.
 
-Table entries are point estimates. For selected paired contrasts in wording, VisMin, What'sUp and held-out subsets, use `python intervals.py` in an environment with NumPy (tested with 2.4.4). It writes `results/intervals.csv`. Each comparison keeps 2,000 paired draws and reports 95% percentile bounds. Global multinomial draws use seeds 20261102 for rephrased VAL and 20261026 for gold. Sorted cluster index draws use 20261109 for What'sUp and 20261014 for the other benchmarks. The two questions, versions and compared checkpoints stay together. These selected intervals are separate from the table checks.
+**To train from the released pairs, go straight to step 08 after step 01.** No committee calls are needed. Steps 02–07 construct a new sample.
 
-## Registration history
+### 02–07 · Construct repair pairs
 
-[The registration index](registrations/index.csv) covers all twelve timing claims, including later amendments, the recipe decision and the timestamp correction. The first commit and its UTC time identify the earliest file. The version columns identify the exact text released. Original and released hashes differ only for marked redactions. Historical documents retain their original terminology, links and paths.
+```sh
+python scripts/02_build_facts.py
+python scripts/03_generate_pairs.py
+python scripts/04_mine_failures.py
+python scripts/05_committee.py
+```
 
-`before_results` refers to the results governed by each entry. A mixed entry followed some relevant results and preceded others. The timing column explains when a dated pre-run record bound a rule before its Git commit. The archive preserves historical paths, arm aliases and procedural references. Its commit IDs belong to the original research history. The public history starts separately. The hash index documents redactions, including one deployment endpoint identifier.
+Step 03 starts with 69,000 first-round candidates and excludes their IDs from the second round. The second round requests 500,000 candidates per type. For a small generation check use `--limit 60` at step 02 and `--quota 10` at step 03. Mining compares complete Yes and No log probabilities. Ties remain unresolved.
 
-* The held-out rules preceded adapter evaluation. Base smoke checks came earlier. Rephrased VAL included a count-range amendment. The spatial rewrite design, freeze and two criteria preceded the corresponding stages. Both What'sUp formats and relation breakdowns were specified before scoring.
-* Pre-run records support the multi-image seed-42 protocol, the staged recipe decisions and the extractor gate of 57 out of 60. The no-directional-pairs control was a later diagnostic specified before its own training.
+Step 05 defaults to an offline replay of saved votes and writes `work/decisions.jsonl`. This checks the voting rule only. To judge newly mined failures, export the four variables named in [.env.example](.env.example) in your shell. **The next command sends images and questions to three providers and incurs charges.** It saves categorical votes locally and writes `work/verified.jsonl` for step 06.
 
-## Licenses and sources
+```sh
+python scripts/05_committee.py --live
+python scripts/06_render_targets.py
+python scripts/07_build_splits.py
+```
 
-Code is licensed under [Apache-2.0](LICENSE). The authors' questions, labels and predictions are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite the paper and identify changes when reusing them. Third-party materials retain their own terms. The study uses COCO and GQA image IDs. No images, benchmark question text, original caption options or replay instructions are shipped.
+The renderer resolves slots and writes both terse and corrective targets. Splitting requires 3,000 verified pairs per type. It groups by image and writes TRAIN, VAL, TEST and rephrased VAL in `work/splits/`. Use `--repair work/splits/train.jsonl` at step 09 to train on a rebuilt split. The release scoring command uses the **original** evaluation populations. Keep those images out of any new training sample. Run `python scripts/07_build_splits.py --check-controls` separately to verify selection and order for Unverified, random pairs and no directional pairs from the frozen pools.
 
-`sources.csv` gives official source files, including VLMEvalKit distributions, and recorded SHA-256 values. Dataset cards list Apache-2.0 for MME, CV-Bench and BLINK, MIT for MMVP and CC BY 4.0 for VisMin. Check the respective terms for the underlying images. Separate text redistribution rights were unclear for other sources. Upstream materials include MMBench, NaturalBench, HallusionBench, RePOPE, NegVQA, What'sUp, COCO captions, VQAv2, LLaVA-Instruct, Dolly, ChartQA and ScienceQA.
+### 08 · Rebuild replay and baseline data
 
-For optional text recovery, run `python fetch_sources.py --help` for names, then for example `python fetch_sources.py WhatsUp ../upstream-whatsup`. Choose an unused directory outside the checkout. This separate command requires internet access and agreement with upstream terms. Some upstream distributions contain embedded images and can be large. The script downloads them temporarily, verifies hashes and exports text columns. VisMin and NegVQA require PyArrow. L1 never runs this command.
+```sh
+python scripts/08_build_replay.py --pool replay
+```
 
-All 26 files from 18 sources in `sources.csv` were downloaded, verified against the original SHA-256 values and exported on December 22, 2026. No listed file was skipped. The six OpenCompass links and the COCO link failed TLS verification at their original hostnames. The downloader now uses the OpenCompass storage origin and the COCO bucket on Amazon S3 over HTTPS. The previous links remain in `original_url`. For ZIP downloads the hash applies to the selected member. The Arrow and Parquet checks used PyArrow 27.0.0.
+The compressed JSONL files in `data/train/` give pair IDs, image references, labels, questions, types and targets. Files with `.ids.` contain reconstruction records. The replay builder checks instructions and reference answers by hash, keeps a small screened subset of short base answers and regenerates missing base answers. It prints how many answers differ. The regular pool has 12,000 rows from LLaVA-Instruct, VQAv2, COCO, Dolly, ChartQA and ScienceQA.
 
-The What’sUp controlled-image annotations and evaluation design are from [Kamath et al. (EMNLP 2023)](https://github.com/amitakamath/whatsup_vlms). The project’s conversion uses their controlled subsets A and B. See [NOTICE](NOTICE) for attribution and license terms.
+Use `--pool multi-image` for VFR+MI, `--pool ranked` for all four replay prefixes and `--pool turn-end-replay` for the turn-end comparison. To restore both VisMin conversions and independent validation sets, run
 
-## Citation
+```sh
+python scripts/01_sources.py vismin
+python scripts/08_build_replay.py --pool vismin
+python scripts/08_build_replay.py --pool vismin-validation
+```
 
-Ang Qi and Yue Wang. [arXiv:2611.32982](https://arxiv.org/abs/2611.32982), 2026. Shorter version accepted at the GSR-VLM workshop at AAAI-27.
+The VisMin builder checks the Arrow shards, selected images and two upstream Python files by digest before using the original export class and formatter. Review [NOTICE](NOTICE) and upstream terms before running it.
+
+### 09–10 · Train and score
+
+One command trains VFR seed 42 and scores VAL. The trainer writes the adapter under its output directory.
+
+```sh
+python scripts/09_train.py --config configs/vfr/seed-42.json --output work/vfr && python scripts/10_score.py --dataset VAL --adapter work/vfr/adapter --output work/val.jsonl
+```
+
+Omit `--adapter` for Base. Other choices for `--dataset` are `TEST`, `gold`, `rephrased`, `P` (gold paraphrase), `C` (gold converse), `WhatsUp` (binary), `vismin-native` and `vismin-controlled` (validation). The default condition uses the real image. Use `--condition zeroed`, `noisy` or `text` for the corresponding controls. What'sUp includes `restated` and `black` for the on/under diagnostic. Send each run to a different JSONL file.
+
+For the one-GPU smoke test with a saved seed-42 adapter at `work/vfr/adapter`, run
+
+```sh
+python scripts/10_score.py --dataset VAL --pairs 50 --adapter work/vfr/adapter --output work/val50.jsonl
+python scripts/09_train.py --config configs/vfr/seed-42.json --steps 5 --output work/smoke
+```
+
+### 11–12 · Benchmarks and describe-first test
+
+```sh
+python scripts/01_sources.py benchmarks
+python scripts/11_benchmarks.py generate --benchmark heldout --adapter work/vfr/adapter --output work/heldout.jsonl
+python scripts/12_describe_first.py generate --adapter work/vfr/adapter --output work/describe.jsonl
+CUDA_VISIBLE_DEVICES=0,1 conda run -n vfr-muse python scripts/11_benchmarks.py extract --benchmark heldout --input work/heldout.jsonl --output work/heldout-labels.jsonl
+CUDA_VISIBLE_DEVICES=0,1 conda run -n vfr-muse python scripts/12_describe_first.py extract --input work/describe.jsonl --output work/describe-labels.jsonl
+```
+
+Use `--only MME` on the download command for a single source. The held-out run combines MME, both CV-Bench splits, MMVP and BLINK before sampling 200 literal answers per checkpoint. Each dataset can also run alone with a new sample. Repeat step 11 separately for VisMin, NegVQA and WhatsUp (four choice rotations). The code uses retained IDs, checks literal answers with a Muse sample and routes nonliteral responses to Muse. Step 12 applies the describe-first prompt to VisMin relation image choices and runs Muse on every response.
+
+MMBench, NaturalBench, HallusionBench and RePOPE use native scoring during generation. For AMBER, write the generated answer array to a JSON file and run the [official evaluator](https://github.com/junyangwang0410/AMBER/tree/534babf6bbfcce2e735c26289dedfb21cef3c939) with its language assets. Supply separate image downloads for these paths where needed.
+
+| Source | Local location under `sources/` |
+|---|---|
+| What'sUp controlled sets A and B | `WhatsUp/` with the paths under the upstream `data/` directory |
+| RePOPE | `RePOPE/val2014/` with COCO validation JPEGs |
+| HallusionBench | `HallusionBench/` following the annotation filenames |
+| AMBER | `AMBER/image/` |
+
+### Arm and recipe configurations
+
+For regular runs use `configs/<folder>/seed-<seed>.json` as the step 09 config. The schedules, LoRA settings, prompt, loss weights and data paths are resolved in each file.
+
+| Paper arm or comparison | Folder under `configs/` | Seeds |
+|---|---|---|
+| VFR, VFR+MI | `vfr`, `vfr-plus-mi` | 42–46 |
+| Unverified | `unverified` | 42–44 |
+| VisMin-native, VisMin-controlled | `vismin-native`, `vismin-controlled` | 42–44 |
+| Replay only, no replay | `replay-only`, `no-replay` | 42 |
+| Random pairs, no directional pairs | `random-pairs`, `no-directional-pairs` | 42 |
+| Turn-end supervision | `turn-end-supervision-on`, `turn-end-supervision-off` | 42, 43 |
+| Terse and corrective, weight 1 | `terse-w1`, `corrective-w1` | 42 |
+| Corrective, weights 2 and 4 | `vfr`, `corrective-w4` | 42–46 and 42–43 |
+| Corrective, weights 6 and 8 | `corrective-w6`, `corrective-w8` | 42 |
+| Replay count | `3k-replay`, `6k-replay`, `24k-replay`, `48k-replay` | 42 |
+| VisMin-controlled share sensitivity | `vismin-controlled-share-sensitivity` | 42 |
+| Learning rate and batch size | `search/vfr`, `search/vismin-native`, `search/vismin-controlled` | 42 |
+
+For each search use `batch-8-lr-1e-4.json` or another file in that folder. Each folder contains eight points across batches 8, 16 and 32. Run `python scripts/11_benchmarks.py select` to apply the development objectives, tolerances and cap exclusions to [the saved scores](configs/search/development.json). Keep TEST out of selection.
+
+## Reproduction limits
+
+* The original adapters have not been uploaded. Training can vary across software and hardware. A five-update check matched the first two recorded losses and differed on the following three. The saved adapter reproduced all answers and log probabilities on the first 50 VAL pairs.
+* Hosted judge revisions were unrecorded. Their decisions and regenerated replay answers can change. The first-round generation command was not found. That round starts from the saved pairs. Control selection, replay, benchmark exclusions and VisMin conversions start from frozen IDs. Moving template files can change provenance fields and serialized hashes.
+* One author labeled the gold set. Human audits and rewritten questions are released observations. The original figure plotting source was not found.
+* The table command always reads the archived predictions. New experiment outputs stay separate. End-to-end retraining, fresh live voting and a full two-GPU extraction run have not been validated in these environments.
+
+## Licenses and citation
+
+Code is [Apache-2.0](LICENSE). The authors' questions, labels and predictions are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please credit the authors and identify changes. Third-party materials retain their own terms. See [the source list and licenses](tables/README.md#licenses-and-sources) and [NOTICE](NOTICE). The [What'sUp](https://github.com/amitakamath/whatsup_vlms) controlled tasks are from Kamath et al. (EMNLP 2023). VisMin [training](https://huggingface.co/datasets/mair-lab/vismin) and [benchmark](https://huggingface.co/datasets/mair-lab/vismin-bench) data are fetched separately.
+
+Ang Qi and Yue Wang. *When Repair Accuracy Misleads: Training a VLM on Its Own Failures*. [arXiv:2611.32982](https://arxiv.org/abs/2611.32982), 2026. Shorter version accepted at the GSR-VLM workshop at AAAI-27.

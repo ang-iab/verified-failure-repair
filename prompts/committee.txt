@@ -1,0 +1,10 @@
+Inspect the image and answer the question using only visible image evidence.
+
+Return exactly one of:
+yes
+no
+uncertain
+
+Use "uncertain" when the image does not provide enough visible evidence, the question is ambiguous, or neither yes nor no can be determined reliably.
+
+Return no explanation and no additional text.

@@ -51,7 +51,7 @@ def verify_inputs(table):
             if r['file'] == 'data/mining.csv.gz' and table not in (None, 'A6', 'W5'):
                 continue
             digest = hashlib.sha256()
-            with (ROOT / r['file']).open('rb') as src:
+            with ((ROOT.parent if r['file'].startswith('registrations/') else ROOT) / r['file']).open('rb') as src:
                 for chunk in iter(lambda: src.read(1024 * 1024), b''):
                     digest.update(chunk)
             if digest.hexdigest() != r['sha256']:

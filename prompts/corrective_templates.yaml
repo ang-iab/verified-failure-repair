@@ -1,0 +1,171 @@
+version: corrective_templates_v3
+separator: ","
+count_rendering: word_numerals_explicit_maps_v1
+article_rendering: resolved_question_entity_determiners_v2
+canonical_lexemes:
+  relations:
+    right_of: to the right of
+    left_of: to the left of
+    above: above
+    below: below
+
+relation_frame_overrides:
+  overlapping:
+    spatial_positive: spatial_overlap_positive
+
+# Every sentence skeleton below is the pre-article v1 skeleton. The only
+# surface edit is replacing an entity-slot `the` with its resolved article
+# placeholder. False values occur only in declared contrast-clause suffixes.
+fact_patterns:
+  object_present:
+    semantic_kind: object_presence
+    variants:
+      - id: object_present_v1
+        text: "there {obj_be} {obj_article}{obj} in the image."
+      - id: object_present_v2
+        text: "the image contains {obj_article}{obj}."
+      - id: object_present_v3
+        text: "the image includes {obj_article}{obj}."
+      - id: object_present_v4
+        text: "the image shows {obj_article}{obj}."
+  object_absent:
+    semantic_kind: object_absence
+    variants:
+      - id: object_absent_v1
+        text: "there {obj_be} no {obj} in the image."
+      - id: object_absent_v2
+        text: "the image contains no {obj}."
+      - id: object_absent_v3
+        text: "the image includes no {obj}."
+      - id: object_absent_v4
+        text: "no {obj} {obj_appear} in the image."
+  attribute_positive:
+    semantic_kind: attribute_positive
+    variants:
+      - id: attribute_positive_v1
+        text: "{obj_article}{obj} {obj_be} {true_color}."
+      - id: attribute_positive_v2
+        text: "the color of {obj_article}{obj} is {true_color}."
+      - id: attribute_positive_v3
+        text: "{obj_article}{obj} {obj_appear} {true_color}."
+      - id: attribute_positive_v4
+        text: "{true_color} is the visible color of {obj_article}{obj}."
+  attribute_contrast:
+    semantic_kind: attribute_positive_with_false_contrast
+    contrast_slots: [asked_color]
+    variants:
+      - id: attribute_contrast_v1
+        text: "{obj_article}{obj} {obj_be} {true_color}, not {asked_color}."
+        contrast_clause: ", not {asked_color}."
+      - id: attribute_contrast_v2
+        text: "{obj_article}{obj} {obj_be} {true_color} rather than {asked_color}."
+        contrast_clause: " rather than {asked_color}."
+      - id: attribute_contrast_v3
+        text: "the color of {obj_article}{obj} is {true_color}, not {asked_color}."
+        contrast_clause: ", not {asked_color}."
+      - id: attribute_contrast_v4
+        text: "{obj_article}{obj} {obj_appear} {true_color}, not {asked_color}."
+        contrast_clause: ", not {asked_color}."
+  spatial_positive:
+    semantic_kind: spatial_positive
+    variants:
+      - id: spatial_positive_v1
+        text: "{obj1_article}{obj1} {obj1_be} {true_rel} {obj2_article}{obj2}."
+      - id: spatial_positive_v2
+        text: "in the image, {obj1_article}{obj1} {obj1_be} {true_rel} {obj2_article}{obj2}."
+      - id: spatial_positive_v3
+        text: "the position of {obj1_article}{obj1} is {true_rel} {obj2_article}{obj2}."
+      - id: spatial_positive_v4
+        text: "{obj1_article}{obj1} {obj1_appear} {true_rel} {obj2_article}{obj2}."
+  spatial_overlap_positive:
+    semantic_kind: symmetric_spatial_overlap_positive
+    relation: overlapping
+    variants:
+      - id: spatial_overlap_positive_v1
+        text: "{obj1_article}{obj1} overlaps {obj2_article}{obj2}."
+      - id: spatial_overlap_positive_v2
+        text: "in the image, {obj1_article}{obj1} overlaps {obj2_article}{obj2}."
+      - id: spatial_overlap_positive_v3
+        text: "{obj1_article}{obj1} and {obj2_article}{obj2} overlap."
+  spatial_contrast:
+    semantic_kind: spatial_positive_with_false_contrast
+    contrast_slots: [asked_rel]
+    variants:
+      - id: spatial_contrast_v1
+        text: "{obj1_article}{obj1} {obj1_be} {true_rel} {obj2_article}{obj2}, not {asked_rel} it."
+        contrast_clause: ", not {asked_rel} it."
+      - id: spatial_contrast_v2
+        text: "{obj1_article}{obj1} {obj1_be} {true_rel} {obj2_article}{obj2} rather than {asked_rel} it."
+        contrast_clause: " rather than {asked_rel} it."
+      - id: spatial_contrast_v3
+        text: "the position of {obj1_article}{obj1} is {true_rel} {obj2_article}{obj2}, not {asked_rel} it."
+        contrast_clause: ", not {asked_rel} it."
+      - id: spatial_contrast_v4
+        text: "in the image, {obj1_article}{obj1} {obj1_be} {true_rel} {obj2_article}{obj2}, not {asked_rel} it."
+        contrast_clause: ", not {asked_rel} it."
+  counting_positive:
+    semantic_kind: exact_count_positive
+    variants:
+      - id: counting_positive_v1
+        text: "there {count_be} {true_count} {obj}."
+      - id: counting_positive_v2
+        text: "the image contains {true_count} {obj}."
+      - id: counting_positive_v3
+        text: "the image shows {true_count} {obj}."
+      - id: counting_positive_v4
+        text: "there {count_be} {true_count} {obj} visible in the image."
+  counting_contrast:
+    semantic_kind: exact_count_positive_with_false_contrast
+    contrast_slots: [asked_count]
+    variants:
+      - id: counting_contrast_v1
+        text: "there {count_be} {true_count} {obj}, not {asked_count}."
+        contrast_clause: ", not {asked_count}."
+      - id: counting_contrast_v2
+        text: "the image contains {true_count} {obj}, not {asked_count}."
+        contrast_clause: ", not {asked_count}."
+      - id: counting_contrast_v3
+        text: "the image shows {true_count} {obj}, not {asked_count}."
+        contrast_clause: ", not {asked_count}."
+      - id: counting_contrast_v4
+        text: "there {count_be} {true_count} {obj} visible in the image, not {asked_count}."
+        contrast_clause: ", not {asked_count}."
+
+operator_cells:
+  object_existence_distractor:
+    q1: {answer: "Yes", pattern: object_present, object_slot: present_obj, article_values: {obj_article: obj}}
+    q2: {answer: "No", pattern: object_absent, object_slot: absent_obj}
+  color_attribute_swap:
+    q1: {answer: "Yes", pattern: attribute_positive, article_values: {obj_article: obj}}
+    q2: {answer: "No", pattern: attribute_contrast, article_values: {obj_article: obj}}
+  spatial_relation_swap:
+    q1: {answer: "Yes", pattern: spatial_positive, article_values: {obj1_article: obj1, obj2_article: obj2}}
+    q2: {answer: "No", pattern: spatial_contrast, article_values: {obj1_article: obj1, obj2_article: obj2}}
+  exact_count_change:
+    q1: {answer: "Yes", pattern: counting_positive}
+    q2: {answer: "No", pattern: counting_contrast}
+  object_existence_negation:
+    q1: {answer: "Yes", pattern: object_present, object_slot: obj, article_values: {obj_article: obj}}
+    q2: {answer: "No", pattern: object_present, object_slot: obj, article_values: {obj_article: obj}}
+  absent_object_existence_negation:
+    q1: {answer: "No", pattern: object_absent, object_slot: obj}
+    q2: {answer: "Yes", pattern: object_absent, object_slot: obj}
+  spatial_relation_negation:
+    q1: {answer: "Yes", pattern: spatial_positive, article_values: {obj1_article: obj1, obj2_article: obj2}}
+    q2: {answer: "No", pattern: spatial_positive, article_values: {obj1_article: obj1, obj2_article: obj2}}
+  absent_spatial_relation_negation:
+    q1: {answer: "No", pattern: spatial_positive, article_values: {obj1_article: obj1, obj2_article: obj2}}
+    q2: {answer: "Yes", pattern: spatial_positive, article_values: {obj1_article: obj1, obj2_article: obj2}}
+  attribute_negation:
+    q1: {answer: "Yes", pattern: attribute_positive, article_values: {obj_article: obj}}
+    q2: {answer: "No", pattern: attribute_positive, article_values: {obj_article: obj}}
+  absent_attribute_negation:
+    q1: {answer: "No", pattern: attribute_positive, article_values: {obj_article: obj}}
+    q2: {answer: "Yes", pattern: attribute_positive, article_values: {obj_article: obj}}
+
+grammar:
+  article_policy: resolved_question_entity_determiner_v2
+  plural_lexemes: [binoculars, cattle, children, clothes, glasses, headphones, jeans, men, pants, people, scissors, shorts, skis, sunglasses, trousers, women]
+  mass_lexemes: [clothing, equipment, food, furniture, grass, luggage, snow, traffic, water]
+  singular_s_exceptions: [bus, cross, dress, glass, grass, mattress, moss, tennis]
+  plural_suffixes: [s]

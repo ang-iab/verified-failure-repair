@@ -1,0 +1,94 @@
+{
+  "pair_id": "week2_attribute_swap_000763131bc476fb",
+  "failure_type": "attribute_swap",
+  "operator": "color_attribute_swap",
+  "questions": {
+    "q1": "Is there a white drape in the image?",
+    "q2": "Is there a purple drape in the image?"
+  },
+  "answers": {
+    "q1": "Yes",
+    "q2": "No"
+  },
+  "resolved_slots": {
+    "asked_color": "purple",
+    "entity_articles": {
+      "q1": {
+        "obj": {
+          "article_resolution_rule": "direct_question_entity_determiner",
+          "article_source_cell": "q1",
+          "determiner_span": {
+            "end": 10,
+            "start": 9,
+            "text": "a"
+          },
+          "entity_lexeme": "drape",
+          "modified_entity_text": "white drape",
+          "noun_class": "singular_countable",
+          "question_article": "a",
+          "question_determiner": "a",
+          "resolved_article": "a",
+          "source_question_cell": "q1"
+        }
+      },
+      "q2": {
+        "obj": {
+          "article_resolution_rule": "direct_question_entity_determiner",
+          "article_source_cell": "q2",
+          "determiner_span": {
+            "end": 10,
+            "start": 9,
+            "text": "a"
+          },
+          "entity_lexeme": "drape",
+          "modified_entity_text": "purple drape",
+          "noun_class": "singular_countable",
+          "question_article": "a",
+          "question_determiner": "a",
+          "resolved_article": "a",
+          "source_question_cell": "q2"
+        }
+      }
+    },
+    "obj": "drape",
+    "true_color": "white"
+  },
+  "slot_provenance": {
+    "asked_color": {
+      "json_pointer": "/source_candidate/changed_factor/to",
+      "record_id": "week2_attribute_swap_000763131bc476fb",
+      "source_file": "fixture.jsonl"
+    },
+    "entity_articles": {
+      "q1": {
+        "obj": {
+          "json_pointer": "/source_candidate/q1",
+          "record_id": "week2_attribute_swap_000763131bc476fb",
+          "source_file": "outputs/week8/committee_quota_3000_per_type_v1/full/verified_failures_3000_per_type_v1.jsonl"
+        }
+      },
+      "q2": {
+        "obj": {
+          "json_pointer": "/source_candidate/q2",
+          "record_id": "week2_attribute_swap_000763131bc476fb",
+          "source_file": "outputs/week8/committee_quota_3000_per_type_v1/full/verified_failures_3000_per_type_v1.jsonl"
+        }
+      }
+    },
+    "obj": {
+      "json_pointer": "/source_candidate/metadata/canonical_subject",
+      "record_id": "week2_attribute_swap_000763131bc476fb",
+      "source_file": "fixture.jsonl"
+    },
+    "operator": {
+      "json_pointer": "/source_candidate/metadata/operator",
+      "record_id": "week2_attribute_swap_000763131bc476fb",
+      "source_file": "fixture.jsonl"
+    },
+    "true_color": {
+      "json_pointer": "/source_candidate/changed_factor/from",
+      "record_id": "week2_attribute_swap_000763131bc476fb",
+      "source_file": "fixture.jsonl"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+[
+  "Which photograph matches this caption: \"{caption}\"? Choices: First, Second.",
+  "Select the photograph described by \"{caption}\". Choose First or Second.",
+  "Caption: \"{caption}\". Does this describe the first photograph or the second photograph? Choices: First, Second."
+]
