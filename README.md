@@ -5,9 +5,9 @@
 - When Repair Accuracy Misleads: Training a VLM on Its Own Failures. [arXiv:2611.32982](https://arxiv.org/abs/2611.32982)
 - When Repair Accuracy Misleads: Spatial Gains and Hidden Costs in a VLM. GSR-VLM workshop at AAAI-27
 
-Verified failure repair (VFR) trains a vision-language model on pairs of questions it previously failed. Three judges check the answers. The experiments measure repair on held-out failures, transfer to independently labeled questions and retention on other tasks.
+Verified failure-driven repair (VFR) trains a vision-language model on pairs of questions it previously failed. Three LLM judges check the answers. The experiments measure repair on held-out failures, transfer to independently labeled questions and retention on other tasks.
 
-This repository contains the evaluation records, predictions, table code, training pairs and experiment code. We distribute no images or model weights.
+This repository contains the evaluation records, predictions, table code, training pairs and experiment code. We distribute no images or base-model weights. The [trained LoRA adapters](https://huggingface.co/ang-iab/verified-failure-repair-adapters) are on Hugging Face under CC BY-NC-SA 4.0.
 
 ## Rebuild the tables
 
@@ -22,7 +22,7 @@ Each line compares a computed value with its reference. The command checks 1,596
 | Level | Available here | External requirements |
 |---|---|---|
 | L1 | All numbered tables from saved outcomes | Standard library only |
-| L2 | Scoring, benchmark generation and answer extraction | Original images, models and an adapter you train or supply |
+| L2 | Scoring, benchmark generation and answer extraction | Original images, models and [our adapters](https://huggingface.co/ang-iab/verified-failure-repair-adapters) or your own |
 | L3 | Training pairs, replay and VisMin reconstruction, resolved recipes and trainer | Upstream data and one GPU per run |
 | L4, approximate | Facts, pair generation, mining, committee, targets and splits | COCO, GQA, a base model and three paid judges for new votes |
 
@@ -119,10 +119,11 @@ python scripts/09_train.py --config configs/vfr/seed-42.json --output work/vfr &
 
 Omit `--adapter` for Base. Other choices for `--dataset` are `TEST`, `gold`, `rephrased`, `P` (gold paraphrase), `C` (gold converse), `WhatsUp` (binary), `vismin-native` and `vismin-controlled` (validation). The default condition uses the real image. Use `--condition zeroed`, `noisy` or `text` for the corresponding controls. What'sUp includes `restated` and `black` for the on/under diagnostic. Send each run to a different JSONL file.
 
-For the one-GPU smoke test with a saved seed-42 adapter at `work/vfr/adapter`, run
+For the one-GPU smoke test, download our seed-42 adapter, then run
 
 ```sh
-python scripts/10_score.py --dataset VAL --pairs 50 --adapter work/vfr/adapter --output work/val50.jsonl
+hf download ang-iab/verified-failure-repair-adapters --include "vfr/seed-42/*" --local-dir work/adapters
+python scripts/10_score.py --dataset VAL --pairs 50 --adapter work/adapters/vfr/seed-42 --output work/val50.jsonl
 python scripts/09_train.py --config configs/vfr/seed-42.json --steps 5 --output work/smoke
 ```
 
@@ -182,7 +183,7 @@ For each search use `batch-8-lr-1e-4.json` or another file in that folder. Each 
 
 ## Reproduction limits
 
-* The original adapters have not been uploaded. The saved adapter reproduced all answers and log probabilities on the first 50 VAL pairs.
+* [Hugging Face](https://huggingface.co/ang-iab/verified-failure-repair-adapters) has the 38 adapters for the arms and ablations, not the 24 search runs. Each one reproduced the saved answers and log probabilities on the first 50 VAL pairs.
 * Hosted judge revisions were unrecorded. Their decisions and regenerated replay answers can change. The first-round generation command was not found. That round starts from the saved pairs. Control selection, replay, benchmark exclusions and VisMin conversions start from frozen IDs. Moving template files can change provenance fields and serialized hashes.
 * One author labeled the gold set. Human audits and rewritten questions are released observations. The original figure plotting source was not found.
 * The table command always reads the archived predictions. New experiment outputs stay separate. End-to-end retraining, fresh live voting and a full two-GPU extraction run have not been validated in these environments.
